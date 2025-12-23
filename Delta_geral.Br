@@ -1,0 +1,110 @@
+-- DELTA SIMPLE INVIS HUB
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+
+local function getChar()
+	return LP.Character or LP.CharacterAdded:Wait()
+end
+
+local Char = getChar()
+local HRP = Char:WaitForChild("HumanoidRootPart")
+
+local Invis = false
+local Mode = "AX"
+local SavedCF = nil
+
+-- GUI
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "DeltaInvisGui"
+Gui.Parent = game.CoreGui
+
+local Main = Instance.new("Frame", Gui)
+Main.Size = UDim2.new(0,260,0,240)
+Main.Position = UDim2.new(0.05,0,0.3,0)
+Main.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Main.BorderSizePixel = 0
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,10)
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1,0,0,35)
+Title.Text = "SCRIPT GERAL BR"
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+local Status = Instance.new("TextLabel", Main)
+Status.Position = UDim2.new(0,0,0,35)
+Status.Size = UDim2.new(1,0,0,25)
+Status.Text = "Modo: AX"
+Status.BackgroundTransparency = 1
+Status.TextColor3 = Color3.fromRGB(0,200,255)
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 14
+
+local function Btn(txt,y)
+	local b = Instance.new("TextButton", Main)
+	b.Size = UDim2.new(0.9,0,0,35)
+	b.Position = UDim2.new(0.05,0,0,y)
+	b.Text = txt
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 14
+	b.BorderSizePixel = 0
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,8)
+	return b
+end
+
+local BtnAtivar = Btn("ATIVAR INVIS", 70)
+local BtnAX = Btn("MODO AX (VOLTAR)", 115)
+local BtnBX = Btn("MODO BX (FICAR)", 160)
+
+-- INVIS
+local function SetInvis(v)
+	for _,i in pairs(Char:GetDescendants()) do
+		if i:IsA("BasePart") then
+			i.Transparency = v and 1 or 0
+			i.CanCollide = not v
+		elseif i:IsA("Decal") then
+			i.Transparency = v and 1 or 0
+		end
+	end
+end
+
+BtnAX.MouseButton1Click:Connect(function()
+	Mode = "AX"
+	Status.Text = "Modo: AX"
+end)
+
+BtnBX.MouseButton1Click:Connect(function()
+	Mode = "BX"
+	Status.Text = "Modo: BX"
+end)
+
+BtnAtivar.MouseButton1Click:Connect(function()
+	if not Invis then
+		Invis = true
+		SavedCF = HRP.CFrame
+		SetInvis(true)
+		BtnAtivar.Text = "DESATIVAR INVIS"
+	else
+		Invis = false
+		SetInvis(false)
+		if Mode == "AX" and SavedCF then
+			HRP.CFrame = SavedCF
+		end
+		BtnAtivar.Text = "ATIVAR INVIS"
+	end
+end)
+
+LP.CharacterAdded:Connect(function(c)
+	Char = c
+	HRP = c:WaitForChild("HumanoidRootPart")
+	if Invis then
+		task.wait(0.3)
+		SetInvis(true)
+	end
+end)
